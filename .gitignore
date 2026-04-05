@@ -1,0 +1,46 @@
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# ── Virtual Environments ─────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── IDE ──────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Project Specific ─────────────────────────────────────────────────────────
+# API keys and secrets — NEVER commit these
+secrets/
+.env
+
+# Generated output — videos, images, audio, captions
+output/
+
+# Temporary files
+tmp/
+*.log
+
+# Background music (user-supplied, often large)
+assets/music/*.mp3
+assets/music/*.wav
+
+# Whisper / ML model caches
+models/
+
+# OS files
+.DS_Store
+Thumbs.db

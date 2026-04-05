@@ -1,0 +1,50 @@
+# niches/gaming.yaml — Gaming Niche Profile
+name: gaming
+display_name: "Gaming & Esports"
+
+script:
+  tone: "excited, insider knowledge, slightly irreverent"
+  pacing: "fast, hype-building, dramatic pauses for reveals"
+  hooks:
+    - pattern: "leak"
+      template: "This {game} leak just broke the internet."
+    - pattern: "ranking"
+      template: "Ranking every {category} in {game}. Number 1 will surprise you."
+    - pattern: "controversy"
+      template: "{company} just did something that has gamers furious."
+    - pattern: "tip"
+      template: "This trick in {game} is borderline cheating."
+    - pattern: "news"
+      template: "{game} just got a massive update. Everything you need to know."
+  cta_variants:
+    - "Follow for daily gaming news."
+    - "Drop your hot take in the comments."
+    - "Save this before it gets patched."
+  word_count: "145 to 170"
+  forbidden: ["epic gamer moment", "let's gooo", "poggers"]
+
+visuals:
+  style: "vibrant neon, glitch effects, dark backgrounds, RGB accents"
+  mood: "intense, exciting, futuristic"
+  subjects: ["game screenshots", "gaming setups", "controller close-ups", "esports arenas", "character art"]
+  avoid: ["toxic gaming culture imagery", "generic controllers", "boring menus"]
+
+voice:
+  pace: "fast, ~165 wpm"
+  energy: "excited, dynamic, hype"
+  suggested_voices:
+    edge_tts: "en-US-ChristopherNeural"
+    elevenlabs: "VR6AewLTigWG4xSOukaG"
+
+captions:
+  highlight_color: "#FF00FF"
+  font_weight: "extrabold"
+  position: "center"
+
+music:
+  mood: "electronic/synthwave, high energy, bass-heavy, no lyrics"
+  energy: "high"
+
+thumbnail:
+  style: "neon glow, bold colorful text, game character or scene, dark background"
+  text_position: "center"

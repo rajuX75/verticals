@@ -1,0 +1,227 @@
+# ============================================================================
+# VERTICALS v0.1.0 — Master Configuration
+# ============================================================================
+# This single file controls every aspect of the pipeline.
+# All API keys can also be set via environment variables (prefixed VERTICALS_).
+# Environment variables override values in this file.
+#
+# Quick start:
+#   cp .env.example .env   # then fill in your keys
+# ============================================================================
+
+# --- Project Defaults -------------------------------------------------------
+project:
+  output_dir: "./output"                 # Base directory for all generated content
+  temp_dir: "./tmp"                      # Temporary working files
+  log_level: "INFO"                      # DEBUG | INFO | WARNING | ERROR
+  log_file: "./verticals.log"            # Log file path (null to disable)
+  default_niche: "tech"                  # Default niche profile to load
+  video_format: "9:16"                   # 9:16 (shorts) | 16:9 (landscape) | 1:1 (square)
+  fps: 30                                # Output video frame rate
+  resolution:
+    width: 1080
+    height: 1920
+
+# --- AI / LLM Provider (OpenRouter) ----------------------------------------
+llm:
+  provider: "openrouter"                 # Currently only openrouter supported
+  api_key: "sk-or-v1-"                            # Set via VERTICALS_OPENROUTER_API_KEY
+  base_url: "https://openrouter.ai/api/v1"
+  model: "google/gemini-2.5-flash"       # Default model for script generation
+  fallback_model: "deepseek/deepseek-chat"  # Fallback if primary fails
+  temperature: 0.7
+  max_tokens: 2048
+  timeout: 60                            # Seconds
+  retry_attempts: 3
+  retry_delay: 2                         # Seconds between retries
+  # Model selection menu — shown in interactive mode
+  model_choices:
+    - id: "anthropic/claude-sonnet-4"
+      name: "Claude Sonnet 4"
+      description: "Best balance of quality and speed"
+    - id: "google/gemini-2.5-flash"
+      name: "Gemini 2.5 Flash"
+      description: "Fast, great for iteration"
+    - id: "openai/gpt-4o"
+      name: "GPT-4o"
+      description: "Strong reasoning, creative scripts"
+    - id: "meta-llama/llama-3.1-70b-instruct"
+      name: "Llama 3.1 70B"
+      description: "Open source, cost effective"
+    - id: "mistralai/mistral-large-latest"
+      name: "Mistral Large"
+      description: "Excellent multilingual support"
+    - id: "deepseek/deepseek-chat"
+      name: "DeepSeek V3"
+      description: "High quality, very affordable"
+
+# --- Research Stage ---------------------------------------------------------
+research:
+  engine: "duckduckgo"                   # duckduckgo (only option currently)
+  max_results: 10                        # Number of search results to fetch
+  scrape_sources: true                   # Whether to scrape source URLs for full text
+  max_scrape_urls: 5                     # Max URLs to scrape from results
+  scrape_timeout: 10                     # Seconds per URL
+  max_content_length: 3000               # Max chars to keep per scraped page
+  search_recency: "week"                 # day | week | month | year | all
+  region: "wt-wt"                        # DuckDuckGo region (wt-wt = worldwide)
+  safe_search: "moderate"                # on | moderate | off
+
+# --- Script Stage -----------------------------------------------------------
+script:
+  target_duration: 60                    # Target voiceover duration in seconds
+  max_duration: 90                       # Maximum allowed duration
+  words_per_minute: 155                  # Average speaking rate for word count calc
+  include_broll_prompts: true            # Generate image prompts in script output
+  include_thumbnail_prompt: true         # Generate thumbnail prompt
+  include_platform_metadata: true        # Generate titles/tags for platforms
+  platforms:                             # Target platforms for metadata
+    - youtube_shorts
+    - tiktok
+    - instagram_reels
+    - x
+
+# --- Visuals Stage ----------------------------------------------------------
+visuals:
+  provider: "gemini"                     # gemini | replicate | pexels | pixabay
+  num_images: 4                          # Number of b-roll images (3-5 recommended)
+  output_format: "png"
+  crop_to_portrait: true                 # Auto-crop to 9:16
+  # Gemini Imagen settings
+  gemini:
+    api_key: ""                          # Set via VERTICALS_GEMINI_API_KEY
+    model: "imagen-3.0-generate-002"
+    aspect_ratio: "9:16"
+  # Replicate settings
+  replicate:
+    api_token: ""                        # Set via VERTICALS_REPLICATE_API_TOKEN
+    model: "black-forest-labs/flux-schnell"
+    width: 1080
+    height: 1920
+    num_inference_steps: 4
+  # Pexels settings
+  pexels:
+    api_key: ""                          # Set via VERTICALS_PEXELS_API_KEY
+    per_page: 5
+    orientation: "portrait"
+    size: "large"
+  # Pixabay settings
+  pixabay:
+    api_key: ""                          # Set via VERTICALS_PIXABAY_API_KEY
+    per_page: 5
+    orientation: "vertical"
+    image_type: "photo"
+
+# --- Voice Stage ------------------------------------------------------------
+voice:
+  provider: "edge_tts"                   # edge_tts | elevenlabs | kokoro | macos_say
+  # Edge TTS (free, recommended default)
+  edge_tts:
+    voice: "en-US-GuyNeural"             # Override via niche profile
+    rate: "+0%"                          # Speed adjustment: -50% to +100%
+    volume: "+0%"                        # Volume adjustment
+    pitch: "+0Hz"                        # Pitch adjustment
+  # ElevenLabs (premium)
+  elevenlabs:
+    api_key: ""                          # Set via VERTICALS_ELEVENLABS_API_KEY
+    voice_id: "JBFqnCBsd6RMkjVDRZzb"
+    model_id: "eleven_multilingual_v2"
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.0
+    use_speaker_boost: true
+  # Kokoro (local, open source)
+  kokoro:
+    model_path: "./models/kokoro"
+    voice: "af"
+    speed: 1.0
+  # macOS say (fallback)
+  macos_say:
+    voice: "Samantha"
+    rate: 175
+
+# --- Captions Stage ---------------------------------------------------------
+captions:
+  whisper_model: "base"                  # tiny | base | small | medium | large
+  device: "auto"                         # auto | cpu | cuda
+  language: "en"
+  # ASS subtitle styling
+  ass:
+    font_name: "Arial Black"
+    font_size: 18
+    primary_color: "&H00FFFFFF"          # White (ASS color format: &HAABBGGRR)
+    highlight_color: "&H0000FFFF"        # Yellow highlight for current word
+    outline_color: "&H00000000"          # Black outline
+    back_color: "&H80000000"             # Semi-transparent background
+    outline_width: 3
+    shadow_depth: 1
+    margin_v: 60                         # Vertical margin from bottom
+    alignment: 2                         # 2 = bottom center
+    max_words_per_line: 3                # Words shown at once
+  # SRT output
+  srt:
+    max_chars_per_line: 42
+    max_lines: 2
+
+# --- Assembly Stage ---------------------------------------------------------
+assembly:
+  # Ken Burns effect settings
+  ken_burns:
+    enabled: true
+    zoom_range: [1.0, 1.15]             # Min/max zoom factor
+    pan_speed: 0.02                      # Pan speed per frame
+    effect_types:                        # Randomly selected per image
+      - "zoom_in"
+      - "zoom_out"
+      - "pan_left"
+      - "pan_right"
+      - "pan_up"
+  # Transitions between b-roll clips
+  transitions:
+    type: "fade"                         # fade | dissolve | cut
+    duration: 0.5                        # Seconds
+  # Background music
+  music:
+    enabled: true
+    source_dir: "./assets/music"         # Directory with .mp3 music files
+    volume: 0.08                         # Music volume (0.0 to 1.0)
+    duck_volume: 0.03                    # Volume during voiceover (voice ducking)
+    fade_in: 1.0                         # Music fade in duration (seconds)
+    fade_out: 2.0                        # Music fade out duration (seconds)
+  # FFmpeg settings
+  ffmpeg:
+    codec: "libx264"
+    audio_codec: "aac"
+    crf: 23                              # Quality (lower = better, 18-28 typical)
+    preset: "medium"                     # ultrafast | fast | medium | slow | veryslow
+    pix_fmt: "yuv420p"
+    audio_bitrate: "192k"
+
+# --- Upload Stage -----------------------------------------------------------
+upload:
+  youtube:
+    enabled: true
+    privacy: "private"                   # private | unlisted | public
+    category_id: "28"                    # 28 = Science & Technology
+    client_secrets_file: "./secrets/client_secret.json"
+    credentials_file: "./secrets/youtube_credentials.json"
+    default_language: "en"
+    notify_subscribers: false
+    upload_thumbnail: true
+    upload_captions: true                # Upload SRT as closed captions
+  tiktok:
+    enabled: false                       # Coming soon
+  instagram:
+    enabled: false                       # Coming soon
+
+# --- Niche Intelligence -----------------------------------------------------
+niches:
+  directory: "./niches"                  # Directory containing niche YAML profiles
+  available:                             # Quick reference of available niches
+    - tech
+    - finance
+    - science
+    - fitness
+    - gaming
+    - lifestyle
+    - crypto

@@ -1,0 +1,50 @@
+# niches/tech.yaml — Tech & AI News Niche Profile
+name: tech
+display_name: "Tech & AI News"
+
+script:
+  tone: "informed, slightly opinionated, conversational"
+  pacing: "fast, dense with facts, no filler"
+  hooks:
+    - pattern: "contrarian_take"
+      template: "Everyone is celebrating {topic}. Here's why that's a problem."
+    - pattern: "breaking_news"
+      template: "This just happened and nobody is talking about it."
+    - pattern: "prediction"
+      template: "{topic} changes everything. Here's what happens next."
+    - pattern: "explainer"
+      template: "Let me explain {topic} in 60 seconds because most people are getting this wrong."
+    - pattern: "comparison"
+      template: "{thing_a} vs {thing_b}. One of these wins and it's not even close."
+  cta_variants:
+    - "Follow for daily tech breakdowns."
+    - "Subscribe. I cover AI news nobody else is talking about."
+    - "Drop a comment: do you agree?"
+  word_count: "150 to 170"
+  forbidden: ["like and subscribe", "smash that bell", "what's up guys"]
+
+visuals:
+  style: "clean, minimal, dark backgrounds, neon accents"
+  mood: "futuristic, sleek, professional"
+  subjects: ["circuit boards", "code on screens", "server rooms", "product shots", "data visualizations"]
+  avoid: ["stock photo people smiling at laptops", "generic office", "clipart"]
+
+voice:
+  pace: "slightly fast, ~160 wpm"
+  energy: "confident, authoritative but not robotic"
+  suggested_voices:
+    edge_tts: "en-US-GuyNeural"
+    elevenlabs: "JBFqnCBsd6RMkjVDRZzb"
+
+captions:
+  highlight_color: "#00FF88"
+  font_weight: "bold"
+  position: "lower_third"
+
+music:
+  mood: "ambient electronic, subtle energy, no lyrics"
+  energy: "medium"
+
+thumbnail:
+  style: "dark background, bold white/green text, product or face focus"
+  text_position: "left_aligned"

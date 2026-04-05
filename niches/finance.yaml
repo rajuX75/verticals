@@ -1,0 +1,50 @@
+# niches/finance.yaml — Finance & Money Niche Profile
+name: finance
+display_name: "Finance & Markets"
+
+script:
+  tone: "authoritative, data-driven, slightly urgent"
+  pacing: "measured but punchy, numbers delivered clearly"
+  hooks:
+    - pattern: "shocking_stat"
+      template: "{statistic}. Let that sink in."
+    - pattern: "money_mistake"
+      template: "This financial mistake is costing you {amount} every year."
+    - pattern: "market_alert"
+      template: "The market just did something it hasn't done since {year}."
+    - pattern: "wealth_secret"
+      template: "Rich people do this with their money. Most people don't."
+    - pattern: "prediction"
+      template: "Here's what happens to {asset} in the next 6 months."
+  cta_variants:
+    - "Follow for daily market breakdowns."
+    - "Save this. Your future self will thank you."
+    - "Comment your biggest money lesson."
+  word_count: "140 to 160"
+  forbidden: ["financial advice", "guaranteed returns", "get rich quick", "not financial advice"]
+
+visuals:
+  style: "dark navy/green gradients, gold accents, clean charts"
+  mood: "professional, trustworthy, premium"
+  subjects: ["stock charts", "currency", "city skylines", "trading screens", "gold bars"]
+  avoid: ["money falling from sky", "cartoon money", "cheesy wealth imagery"]
+
+voice:
+  pace: "measured, ~145 wpm"
+  energy: "serious, authoritative, trustworthy"
+  suggested_voices:
+    edge_tts: "en-US-DavisNeural"
+    elevenlabs: "pNInz6obpgDQGcFmaJgB"
+
+captions:
+  highlight_color: "#FFD700"
+  font_weight: "bold"
+  position: "lower_third"
+
+music:
+  mood: "corporate ambient, subtle tension, no lyrics"
+  energy: "low-medium"
+
+thumbnail:
+  style: "dark blue/black background, gold/white bold text, chart or money visual"
+  text_position: "center"

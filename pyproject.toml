@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verticals"
+version = "0.1.0"
+description = "AI-powered short-form video pipeline with niche intelligence"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "rajuX75", email = "mdrajuhosen990@gmail.com" }]
+keywords = ["ai", "video", "shorts", "tts", "automation", "youtube"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+]
+
+dependencies = [
+    "openai>=1.30.0",
+    "httpx>=0.27.0",
+    "duckduckgo-search>=6.0.0",
+    "edge-tts>=6.1.0",
+    "openai-whisper>=20231117",
+    "pyyaml>=6.0.1",
+    "rich>=13.7.0",
+    "questionary>=2.0.0",
+    "click>=8.1.7",
+    "Pillow>=10.3.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+    "jinja2>=3.1.4",
+    "aiofiles>=23.2.1",
+    "beautifulsoup4>=4.12.3",
+    "google-generativeai>=0.5.0",
+    "replicate>=0.25.0",
+    "google-auth-oauthlib>=1.2.0",
+    "google-api-python-client>=2.127.0",
+    "elevenlabs>=1.0.0",
+    "tqdm>=4.66.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.4.0", "mypy>=1.10.0"]
+kokoro = ["kokoro>=0.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/rajuX75/verticals"
+Repository = "https://github.com/rajuX75/verticals"
+Issues = "https://github.com/rajuX75/verticals/issues"
+
+[project.scripts]
+verticals = "verticals.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.10"
+strict = true

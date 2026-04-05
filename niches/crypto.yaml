@@ -1,0 +1,50 @@
+# niches/crypto.yaml — Crypto & Web3 Niche Profile
+name: crypto
+display_name: "Crypto & Web3"
+
+script:
+  tone: "analytical, slightly urgent, informed insider"
+  pacing: "fast, data-heavy, builds tension"
+  hooks:
+    - pattern: "price_action"
+      template: "{coin} just did something it hasn't done since {year}."
+    - pattern: "whale_alert"
+      template: "A whale just moved {amount} of {coin}. Here's what it means."
+    - pattern: "regulation"
+      template: "{country} just made a move that changes crypto forever."
+    - pattern: "prediction"
+      template: "This chart pattern is screaming {direction} for {coin}."
+    - pattern: "defi_alert"
+      template: "This DeFi protocol is doing {metric} and nobody is watching."
+  cta_variants:
+    - "Follow for daily crypto alpha."
+    - "NFA. But you should probably pay attention to this."
+    - "What's your take? Comment below."
+  word_count: "150 to 170"
+  forbidden: ["to the moon", "wen lambo", "diamond hands", "guaranteed returns", "financial advice"]
+
+visuals:
+  style: "dark mode, blockchain graphics, chart overlays, neon blue/purple"
+  mood: "technical, urgent, cutting-edge"
+  subjects: ["price charts", "blockchain visualizations", "trading screens", "crypto logos", "network diagrams"]
+  avoid: ["physical bitcoin coins", "get rich imagery", "moon rockets"]
+
+voice:
+  pace: "fast, ~160 wpm"
+  energy: "urgent, analytical, informed"
+  suggested_voices:
+    edge_tts: "en-US-GuyNeural"
+    elevenlabs: "JBFqnCBsd6RMkjVDRZzb"
+
+captions:
+  highlight_color: "#7B68EE"
+  font_weight: "bold"
+  position: "lower_third"
+
+music:
+  mood: "dark electronic, pulsing bass, tension, no lyrics"
+  energy: "medium-high"
+
+thumbnail:
+  style: "dark background, chart overlay, bold colored text, coin/token visual"
+  text_position: "center"

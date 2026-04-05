@@ -1,0 +1,50 @@
+# niches/science.yaml — Science & Discovery Niche Profile
+name: science
+display_name: "Science & Discovery"
+
+script:
+  tone: "curious, awe-inspired, educational but accessible"
+  pacing: "moderate, builds momentum, lands key facts hard"
+  hooks:
+    - pattern: "mind_blown"
+      template: "Scientists just discovered something that changes everything about {topic}."
+    - pattern: "question"
+      template: "What would happen if {scenario}? The answer is wilder than you think."
+    - pattern: "misconception"
+      template: "Everything you learned about {topic} in school was wrong."
+    - pattern: "scale"
+      template: "If {comparison}, then {mind_blowing_fact}."
+    - pattern: "breakthrough"
+      template: "This breakthrough in {field} could change {impact}. Here's the science."
+  cta_variants:
+    - "Follow for science that blows your mind."
+    - "Which fact surprised you most? Comment below."
+    - "Subscribe for daily science breakdowns."
+  word_count: "140 to 165"
+  forbidden: ["trust the science", "believe it or not", "scientists hate this"]
+
+visuals:
+  style: "deep space blues, vibrant scientific imagery, clean diagrams"
+  mood: "wonder, discovery, cosmic"
+  subjects: ["microscope views", "space imagery", "lab equipment", "molecular structures", "nature close-ups"]
+  avoid: ["mad scientist tropes", "explosion clipart", "cartoon atoms"]
+
+voice:
+  pace: "moderate, ~150 wpm"
+  energy: "warm, curious, building excitement"
+  suggested_voices:
+    edge_tts: "en-US-JennyNeural"
+    elevenlabs: "EXAVITQu4vr4xnSDxMaL"
+
+captions:
+  highlight_color: "#00BFFF"
+  font_weight: "semibold"
+  position: "lower_third"
+
+music:
+  mood: "cinematic ambient, wonder, orchestral hints, no lyrics"
+  energy: "medium, building"
+
+thumbnail:
+  style: "deep blue/purple background, bright accent text, stunning visual center"
+  text_position: "top_aligned"

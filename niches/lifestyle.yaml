@@ -1,0 +1,50 @@
+# niches/lifestyle.yaml — Lifestyle & Productivity Niche Profile
+name: lifestyle
+display_name: "Lifestyle & Productivity"
+
+script:
+  tone: "warm, relatable, thoughtful, slightly philosophical"
+  pacing: "calm but engaging, storytelling rhythm"
+  hooks:
+    - pattern: "realization"
+      template: "I stopped {habit} and it changed everything."
+    - pattern: "counterintuitive"
+      template: "The most productive people don't {common_belief}."
+    - pattern: "morning_routine"
+      template: "I tried {routine} for 30 days. Here's the truth."
+    - pattern: "minimalism"
+      template: "I got rid of {thing} and never looked back."
+    - pattern: "life_hack"
+      template: "This tiny change made me {percent}% more productive."
+  cta_variants:
+    - "Follow for more intentional living tips."
+    - "What would you change first? Tell me in the comments."
+    - "Save this as a reminder."
+  word_count: "130 to 155"
+  forbidden: ["hustle culture", "grindset", "boss babe", "rise and grind"]
+
+visuals:
+  style: "warm tones, natural light, soft focus, cozy aesthetics"
+  mood: "calm, aspirational, peaceful"
+  subjects: ["morning routines", "journals", "coffee", "minimal workspaces", "nature walks", "reading"]
+  avoid: ["luxury flexing", "toxic productivity", "hustle imagery"]
+
+voice:
+  pace: "moderate, ~145 wpm"
+  energy: "warm, calm, reflective"
+  suggested_voices:
+    edge_tts: "en-US-JennyNeural"
+    elevenlabs: "21m00Tcm4TlvDq8ikWAM"
+
+captions:
+  highlight_color: "#FFB347"
+  font_weight: "medium"
+  position: "lower_third"
+
+music:
+  mood: "lo-fi acoustic, warm piano, gentle, no lyrics"
+  energy: "low"
+
+thumbnail:
+  style: "warm colors, soft light, clean text, lifestyle photo"
+  text_position: "left_aligned"

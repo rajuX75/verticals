@@ -1,0 +1,50 @@
+# niches/fitness.yaml — Fitness & Health Niche Profile
+name: fitness
+display_name: "Fitness & Health"
+
+script:
+  tone: "motivational, direct, energetic but not cheesy"
+  pacing: "punchy, short sentences, build momentum"
+  hooks:
+    - pattern: "myth_buster"
+      template: "Stop doing {exercise}. Here's what actually works."
+    - pattern: "transformation"
+      template: "I did {challenge} for {time_period}. Here's what happened."
+    - pattern: "science_backed"
+      template: "Science says this is the fastest way to {goal}."
+    - pattern: "mistake"
+      template: "This gym mistake is killing your {body_part} gains."
+    - pattern: "shortcut"
+      template: "{minutes} minutes. That's all you need for {result}."
+  cta_variants:
+    - "Save this for your next workout."
+    - "Follow for science-backed fitness tips."
+    - "Tag someone who needs to hear this."
+  word_count: "130 to 155"
+  forbidden: ["no pain no gain", "beast mode", "gains bro", "shredded"]
+
+visuals:
+  style: "high contrast, dynamic angles, gym lighting, clean"
+  mood: "powerful, energetic, aspirational"
+  subjects: ["gym equipment", "exercise form demonstrations", "healthy food", "body movement", "training montage"]
+  avoid: ["steroid physiques", "before/after spam", "supplement bottles", "mirror selfies"]
+
+voice:
+  pace: "medium-fast, ~155 wpm"
+  energy: "motivational, confident, coach-like"
+  suggested_voices:
+    edge_tts: "en-US-AndrewNeural"
+    elevenlabs: "ErXwobaYiN019PkySvjV"
+
+captions:
+  highlight_color: "#FF4444"
+  font_weight: "bold"
+  position: "lower_third"
+
+music:
+  mood: "energetic hip-hop instrumental, driving beat, no lyrics"
+  energy: "high"
+
+thumbnail:
+  style: "high contrast, bold red/white text, action shot or equipment"
+  text_position: "center"
