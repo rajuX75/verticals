@@ -19,7 +19,11 @@ Verticals automates the entire short-form video creation process — from resear
 - [Installation](#-installation)
 - [API Keys Setup](#-api-keys-setup)
 - [Configuration](#%EF%B8%8F-configuration)
-- [CLI Commands](#-cli-commands)
+- [Usage & CLI Commands](#-usage--cli-commands)
+  - [All Free Providers](#-all-free-no-paid-apis)
+  - [All Paid Providers](#-all-paid-premium-quality)
+  - [Mixed Free + Paid Providers](#-mixed-free--paid-best-of-both-worlds)
+  - [CLI Reference](#-full-cli-reference)
 - [Niche Intelligence](#-niche-intelligence)
 - [YouTube Upload Setup](#-youtube-upload-setup)
 - [Project Structure](#-project-structure)
@@ -39,6 +43,7 @@ Verticals automates the entire short-form video creation process — from resear
 - **YouTube Auto-Upload** — Direct upload with title, description, tags, thumbnail, and captions
 - **Voice Ducking** — Background music automatically ducks under voiceover
 - **Anti-Hallucination** — Research stage grounds the LLM in real facts via web search
+- **`.env` Auto-Loading** — API keys loaded automatically from `.env` file via python-dotenv
 
 ---
 
@@ -71,8 +76,9 @@ source .venv/bin/activate        # Linux/macOS
 # 3. Install the package
 pip install -e .
 
-# 4. Set your OpenRouter API key
-export VERTICALS_OPENROUTER_API_KEY="sk-or-v1-..."
+# 4. Copy env template and add your API keys
+cp .env.example .env
+# Edit .env with your actual API keys
 
 # 5. Run interactive mode
 verticals
@@ -187,7 +193,8 @@ cp .env.example .env
 4. Copy the key (starts with `sk-or-v1-...`)
 
 ```bash
-export VERTICALS_OPENROUTER_API_KEY="sk-or-v1-your-key-here"
+# Add to .env file:
+VERTICALS_OPENROUTER_API_KEY=sk-or-v1-your-key-here
 ```
 
 > **💡 Tip:** OpenRouter gives you access to 100+ models (Claude, GPT-4, Gemini, Llama, etc.) through a single API. Many models have free tiers.
@@ -205,7 +212,7 @@ Choose **one** visual provider:
 4. Copy the key
 
 ```bash
-export VERTICALS_GEMINI_API_KEY="AIza..."
+VERTICALS_GEMINI_API_KEY=AIza...
 ```
 </details>
 
@@ -217,7 +224,7 @@ export VERTICALS_GEMINI_API_KEY="AIza..."
 3. Create a new token
 
 ```bash
-export VERTICALS_REPLICATE_API_TOKEN="r8_..."
+VERTICALS_REPLICATE_API_TOKEN=r8_...
 ```
 </details>
 
@@ -229,7 +236,7 @@ export VERTICALS_REPLICATE_API_TOKEN="r8_..."
 3. Your API key is shown on the dashboard
 
 ```bash
-export VERTICALS_PEXELS_API_KEY="your-pexels-key"
+VERTICALS_PEXELS_API_KEY=your-pexels-key
 ```
 </details>
 
@@ -241,7 +248,7 @@ export VERTICALS_PEXELS_API_KEY="your-pexels-key"
 3. Your API key is shown at the top of the docs page
 
 ```bash
-export VERTICALS_PIXABAY_API_KEY="your-pixabay-key"
+VERTICALS_PIXABAY_API_KEY=your-pixabay-key
 ```
 </details>
 
@@ -254,7 +261,7 @@ export VERTICALS_PIXABAY_API_KEY="your-pixabay-key"
 3. Copy your API key
 
 ```bash
-export VERTICALS_ELEVENLABS_API_KEY="your-elevenlabs-key"
+VERTICALS_ELEVENLABS_API_KEY=your-elevenlabs-key
 ```
 
 ### Step 3: Add Keys to .env
@@ -273,7 +280,7 @@ VERTICALS_GEMINI_API_KEY=AIza-your-gemini-key
 
 ## ⚙️ Configuration
 
-Everything is controlled from `config.yaml`. Environment variables override values in the YAML file.
+Everything is controlled from `config.yaml`. Environment variables (loaded from `.env`) override values in the YAML file.
 
 ### Environment Variable Mapping
 
@@ -306,38 +313,310 @@ See `config.yaml` for the full annotated configuration.
 
 ---
 
-## 🖥️ CLI Commands
+## 🖥️ Usage & CLI Commands
+
+### Interactive Mode
+
+Run `verticals` without arguments to launch the interactive TUI. It guides you step-by-step through all options:
 
 ```bash
-# Interactive mode (full TUI with menus)
 verticals
+```
 
-# Direct generation
-verticals generate "topic" --niche tech --model google/gemini-2.5-flash
+The interactive mode will walk you through:
+1. **Niche selection** — Choose your audience profile
+2. **Topic input** — Enter the video topic
+3. **Model selection** — Pick the LLM for script generation
+4. **Visual provider** — Choose image generation source
+5. **Voice provider** — Choose text-to-speech engine
+6. **Stage selection** — Toggle which pipeline stages to run
+7. **Upload confirmation** — Optional YouTube upload
 
-# Direct generation with all options
-verticals generate "topic" \
+---
+
+### 🆓 All Free (No Paid APIs)
+
+Generate videos using **only free providers** — no credit card needed for any service.
+
+> **Required keys:** `VERTICALS_OPENROUTER_API_KEY` (free tier models) + `VERTICALS_PEXELS_API_KEY` or `VERTICALS_PIXABAY_API_KEY`
+
+```bash
+# ── Pexels (stock photos) + Edge TTS (free voice) + Free LLM ──
+
+verticals generate "5 AI tools that will replace your job in 2025" \
   --niche tech \
-  --model anthropic/claude-sonnet-4 \
+  --model google/gemini-2.5-flash \
+  --visual-provider pexels \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Pixabay (stock photos) + Edge TTS + Free LLM ──
+
+verticals generate "How intermittent fasting actually works" \
+  --niche fitness \
+  --model meta-llama/llama-3.1-70b-instruct \
+  --visual-provider pixabay \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Gemini Imagen (free tier) + Edge TTS + DeepSeek (cheap/free) ──
+
+verticals generate "Bitcoin just hit a new all-time high" \
+  --niche crypto \
+  --model deepseek/deepseek-chat \
   --visual-provider gemini \
   --voice-provider edge_tts \
-  --stages research,script,visuals,voice,captions,assembly \
   --skip-upload
+
+# ── Gemini Imagen + Edge TTS + Gemini Flash (all Google free tier) ──
+
+verticals generate "Scientists just discovered a new planet" \
+  --niche science \
+  --model google/gemini-2.5-flash \
+  --visual-provider gemini \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Pexels + Kokoro TTS (local, open source) + Free LLM ──
+# Note: requires pip install -e ".[kokoro]"
+
+verticals generate "Top 5 indie games you missed this year" \
+  --niche gaming \
+  --model meta-llama/llama-3.1-70b-instruct \
+  --visual-provider pexels \
+  --voice-provider kokoro \
+  --skip-upload
+
+# ── Free with specific stages only (skip visuals if no image key) ──
+
+verticals generate "Morning routine for productivity" \
+  --niche lifestyle \
+  --model google/gemini-2.5-flash \
+  --visual-provider pexels \
+  --voice-provider edge_tts \
+  --stages research,script,voice,captions \
+  --skip-upload
+```
+
+**Free Provider Summary:**
+
+| Component | Free Option | Notes |
+|-----------|------------|-------|
+| LLM (Script) | `google/gemini-2.5-flash`, `meta-llama/llama-3.1-70b-instruct`, `deepseek/deepseek-chat` | Free tiers on OpenRouter |
+| Visuals | `pexels`, `pixabay`, `gemini` | Pexels/Pixabay = stock photos; Gemini has generous free tier |
+| Voice | `edge_tts`, `kokoro`, `macos_say` | Edge TTS recommended (300+ voices, zero cost) |
+| Captions | Whisper (local) | Runs locally, no API cost |
+| Assembly | FFmpeg (local) | Runs locally |
+
+---
+
+### 💰 All Paid (Premium Quality)
+
+Generate the highest quality videos using **premium providers** across the board.
+
+> **Required keys:** `VERTICALS_OPENROUTER_API_KEY` + `VERTICALS_REPLICATE_API_TOKEN` + `VERTICALS_ELEVENLABS_API_KEY`
+
+```bash
+# ── Claude Sonnet 4 + Replicate Flux + ElevenLabs ──
+
+verticals generate "OpenAI just released GPT-5 and everything changes" \
+  --niche tech \
+  --model anthropic/claude-sonnet-4 \
+  --visual-provider replicate \
+  --voice-provider elevenlabs \
+  --skip-upload
+
+# ── GPT-4o + Replicate + ElevenLabs + Full pipeline with upload ──
+
+verticals generate "The stock market is about to crash — here's why" \
+  --niche finance \
+  --model openai/gpt-4o \
+  --visual-provider replicate \
+  --voice-provider elevenlabs
+
+# ── Mistral Large + Replicate + ElevenLabs (multilingual) ──
+
+verticals generate "Quantum computing explained in 60 seconds" \
+  --niche science \
+  --model mistralai/mistral-large-latest \
+  --visual-provider replicate \
+  --voice-provider elevenlabs \
+  --skip-upload
+
+# ── Premium with custom config file ──
+
+verticals -c my-premium-config.yaml generate "Why everyone is wrong about crypto" \
+  --niche crypto \
+  --model anthropic/claude-sonnet-4 \
+  --visual-provider replicate \
+  --voice-provider elevenlabs \
+  --skip-upload
+```
+
+**Paid Provider Summary:**
+
+| Component | Paid Option | Cost | Quality |
+|-----------|-----------|------|---------|
+| LLM (Script) | `anthropic/claude-sonnet-4`, `openai/gpt-4o` | ~$0.003–0.015/1K tokens | Best script quality |
+| Visuals | `replicate` (Flux/SDXL) | ~$0.003–0.01/image | AI-generated, custom visuals |
+| Voice | `elevenlabs` | ~$0.30/1K chars | Most natural, human-like TTS |
+
+---
+
+### 🔀 Mixed Free + Paid (Best of Both Worlds)
+
+Combine free and paid providers to balance quality vs. cost.
+
+```bash
+# ── Premium LLM + Free visuals + Free voice ──
+# Best scripts, but zero cost on images and voice
+
+verticals generate "Apple just killed the iPhone" \
+  --niche tech \
+  --model anthropic/claude-sonnet-4 \
+  --visual-provider pexels \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Free LLM + AI images + Free voice ──
+# Save on LLM costs, get custom AI visuals
+
+verticals generate "How to build muscle in 30 days" \
+  --niche fitness \
+  --model google/gemini-2.5-flash \
+  --visual-provider gemini \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Free LLM + Free visuals + Premium voice ──
+# Natural-sounding voiceover without LLM/image costs
+
+verticals generate "This crypto will 100x in 2025" \
+  --niche crypto \
+  --model deepseek/deepseek-chat \
+  --visual-provider pexels \
+  --voice-provider elevenlabs \
+  --skip-upload
+
+# ── Premium LLM + Gemini visuals (free) + ElevenLabs voice (paid) ──
+# High quality script + voice, free AI-generated images
+
+verticals generate "The scariest AI demo you've never seen" \
+  --niche tech \
+  --model openai/gpt-4o \
+  --visual-provider gemini \
+  --voice-provider elevenlabs \
+  --skip-upload
+
+# ── Budget premium: DeepSeek (cheap) + Replicate (paid) + Edge TTS (free) ──
+
+verticals generate "GTA 6 just leaked and it looks insane" \
+  --niche gaming \
+  --model deepseek/deepseek-chat \
+  --visual-provider replicate \
+  --voice-provider edge_tts \
+  --skip-upload
+
+# ── Premium with selected stages only ──
+# Only run research + script + voice (skip visuals and assembly)
+
+verticals generate "10 Python tricks senior devs use" \
+  --niche tech \
+  --model anthropic/claude-sonnet-4 \
+  --voice-provider elevenlabs \
+  --stages research,script,voice \
+  --skip-upload
+```
+
+**Mix & Match Quick Reference:**
+
+| Budget | LLM | Visuals | Voice | Est. Cost/Video |
+|--------|-----|---------|-------|----------------|
+| **$0 (free)** | `gemini-2.5-flash` | `pexels` | `edge_tts` | Free |
+| **$0 (free)** | `deepseek-chat` | `pixabay` | `edge_tts` | Free |
+| **$0 (free)** | `llama-3.1-70b` | `gemini` | `kokoro` | Free |
+| **~$0.01** | `gemini-2.5-flash` | `gemini` | `edge_tts` | Near-free |
+| **~$0.05** | `claude-sonnet-4` | `pexels` | `edge_tts` | Script only |
+| **~$0.10** | `deepseek-chat` | `replicate` | `edge_tts` | Images only |
+| **~$0.15** | `gemini-2.5-flash` | `pexels` | `elevenlabs` | Voice only |
+| **~$0.30** | `claude-sonnet-4` | `replicate` | `elevenlabs` | Full premium |
+
+---
+
+### 📖 Full CLI Reference
+
+```bash
+# ─────────────────────────────────────────────
+# Interactive mode (full TUI with menus)
+# ─────────────────────────────────────────────
+verticals
+
+# ─────────────────────────────────────────────
+# Direct generation (non-interactive)
+# ─────────────────────────────────────────────
+verticals generate "your topic here"
+
+# With all options:
+verticals generate "your topic" \
+  --niche NICHE_NAME \
+  --model MODEL_ID \
+  --visual-provider PROVIDER \
+  --voice-provider PROVIDER \
+  --stages STAGE1,STAGE2,... \
+  --skip-upload
+
+# ─────────────────────────────────────────────
+# Option details
+# ─────────────────────────────────────────────
+
+# --niche, -n      Niche profile name (from ./niches/*.yaml)
+#                   Options: tech, finance, science, fitness, gaming, lifestyle, crypto
+#                   Default: tech
+
+# --model, -m      OpenRouter model ID
+#                   Options: google/gemini-2.5-flash, anthropic/claude-sonnet-4,
+#                            openai/gpt-4o, meta-llama/llama-3.1-70b-instruct,
+#                            mistralai/mistral-large-latest, deepseek/deepseek-chat
+#                   Default: google/gemini-2.5-flash
+
+# --visual-provider, -v    Image generation provider
+#                           Options: gemini, replicate, pexels, pixabay
+#                           Default: gemini
+
+# --voice-provider         Text-to-speech provider
+#                           Options: edge_tts, elevenlabs, kokoro, macos_say
+#                           Default: edge_tts
+
+# --stages, -s     Comma-separated list of stages to run
+#                   Options: research,script,visuals,voice,captions,assembly,upload
+#                   Default: all stages
+
+# --skip-upload    Skip the YouTube upload stage
+#                   Default: false (upload is included)
+
+# ─────────────────────────────────────────────
+# Utility commands
+# ─────────────────────────────────────────────
 
 # List available niches
 verticals niches
 
-# List available models
+# List available LLM models
 verticals models
 
-# System dependency check
+# System dependency check (ffmpeg, packages, API keys)
 verticals check
 
 # Show version
 verticals --version
 
+# Help
+verticals --help
+verticals generate --help
+
 # Use custom config file
 verticals -c /path/to/config.yaml
+verticals -c /path/to/config.yaml generate "topic" --niche tech
 ```
 
 ---
@@ -465,6 +744,7 @@ verticals/
 ├── LICENSE                     # MIT License
 ├── README.md                   # This file
 ├── .env.example                # Environment variable template
+├── .env                        # Your API keys (git-ignored)
 ├── .gitignore                  # Git ignore rules
 ├── niches/                     # Niche intelligence profiles
 │   ├── tech.yaml
@@ -479,7 +759,7 @@ verticals/
 │   ├── cli.py                  # Click + Questionary CLI
 │   ├── pipeline.py             # Pipeline orchestrator
 │   ├── config_schema.py        # Pydantic models
-│   ├── config_loader.py        # YAML + env var loader
+│   ├── config_loader.py        # YAML + .env + env var loader
 │   ├── stages/
 │   │   ├── research.py         # DuckDuckGo + scraping
 │   │   ├── scriptwriter.py     # LLM script generation
@@ -503,8 +783,11 @@ verticals/
 
 ### "OpenRouter API key not set"
 ```bash
+# Option 1: Add to .env file
+echo 'VERTICALS_OPENROUTER_API_KEY=sk-or-v1-your-key' >> .env
+
+# Option 2: Export as environment variable
 export VERTICALS_OPENROUTER_API_KEY="sk-or-v1-..."
-# Or add it to your .env file
 ```
 
 ### "ffmpeg not found"
@@ -533,11 +816,25 @@ verticals check
 ### "YouTube upload: client secrets not found"
 Follow the [YouTube Upload Setup](#-youtube-upload-setup) section above.
 
+### ".env file not loading"
+Make sure `python-dotenv` is installed:
+```bash
+pip install python-dotenv
+# Or reinstall verticals:
+pip install -e .
+```
+
 ### Edge TTS fails
 Edge TTS requires internet. If you get connection errors, check your network or try:
 ```bash
 pip install --upgrade edge-tts
 ```
+
+### Interactive mode exits silently
+If the interactive menu closes without running, try:
+1. Make sure you're running in a proper terminal (not piped or redirected)
+2. Check your API key is set: `verticals check`
+3. Run with a custom config: `verticals -c config.yaml`
 
 ---
 

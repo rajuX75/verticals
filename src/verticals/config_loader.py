@@ -1,6 +1,6 @@
 """
 Configuration loader with environment variable overrides.
-Loads config.yaml → validates with Pydantic → merges env vars.
+Loads .env → config.yaml → validates with Pydantic → merges env vars.
 """
 
 from __future__ import annotations
@@ -30,6 +30,27 @@ ENV_OVERRIDES: dict[str, list[str]] = {
 }
 
 
+def _load_dotenv() -> None:
+    """Load .env file if python-dotenv is available."""
+    try:
+        from dotenv import load_dotenv
+
+        # Search for .env in current dir and parent dirs
+        env_path = Path(".env")
+        if env_path.exists():
+            load_dotenv(env_path, override=True)
+            logger.debug("Loaded .env from %s", env_path.resolve())
+        else:
+            # Also try to find .env relative to config file location
+            load_dotenv(override=True)
+            logger.debug("Attempted dotenv auto-discovery")
+    except ImportError:
+        logger.debug(
+            "python-dotenv not installed — .env file will not be loaded. "
+            "Install with: pip install python-dotenv"
+        )
+
+
 def _deep_set(data: dict, keys: list[str], value: Any) -> None:
     """Set a nested dictionary value by key path."""
     for key in keys[:-1]:
@@ -51,8 +72,11 @@ def load_config(config_path: str | Path = "config.yaml") -> AppConfig:
     """
     Load and validate the master configuration file.
 
-    Priority: Environment Variables > config.yaml > Pydantic defaults
+    Priority: Environment Variables > .env file > config.yaml > Pydantic defaults
     """
+    # Load .env file first so env vars are available
+    _load_dotenv()
+
     config_path = Path(config_path)
 
     if config_path.exists():

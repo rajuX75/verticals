@@ -6,6 +6,7 @@ Features: multi-select menus, configurable stages, model selection.
 from __future__ import annotations
 
 import sys
+import time
 
 import click
 import questionary
@@ -87,11 +88,65 @@ def _print_config_summary(config: AppConfig, niche: NicheProfile) -> None:
 # ── Interactive Mode ─────────────────────────────────────────────────────────
 
 
+def _ask_select(message: str, choices: list, **kwargs) -> str:
+    """Wrapper around questionary.select that retries on None/empty result."""
+    max_retries = 3
+    for attempt in range(max_retries):
+        result = questionary.select(
+            message,
+            choices=choices,
+            style=CUSTOM_STYLE,
+            **kwargs,
+        ).ask()
+
+        if result is not None:
+            return result
+
+        if attempt < max_retries - 1:
+            console.print(
+                "[yellow]⚠ No selection detected. Please try again.[/]"
+            )
+            time.sleep(0.1)  # Small delay to flush keyboard buffer
+        else:
+            console.print("[yellow]Cancelled — no selection made.[/]")
+            sys.exit(0)
+
+    # Should not reach here, but just in case
+    sys.exit(0)
+
+
+def _ask_text(message: str, **kwargs) -> str:
+    """Wrapper around questionary.text that retries on empty/None result."""
+    max_retries = 3
+    for attempt in range(max_retries):
+        result = questionary.text(
+            message,
+            style=CUSTOM_STYLE,
+            validate=lambda text: True if len(text.strip()) > 0 else "Please enter a value.",
+            **kwargs,
+        ).ask()
+
+        if result is not None and result.strip():
+            return result.strip()
+
+        if attempt < max_retries - 1:
+            console.print(
+                "[yellow]⚠ Empty input detected. Please enter a value.[/]"
+            )
+            time.sleep(0.1)  # Small delay to flush keyboard buffer
+        else:
+            console.print("[yellow]Cancelled — no input provided.[/]")
+            sys.exit(0)
+
+    # Should not reach here, but just in case
+    sys.exit(0)
+
+
 def interactive_mode(config_path: str) -> None:
     """Launch the full interactive CLI experience."""
     _print_banner()
 
-    # Load config
+    # Load config (this now auto-loads .env via python-dotenv)
     config = load_config(config_path)
     setup_logging(config.project.log_level.value, config.project.log_file)
 
@@ -103,176 +158,186 @@ def interactive_mode(config_path: str) -> None:
         sys.exit(1)
 
     # Check for API key
-    if not config.llm.api_key:
+    if not config.llm.api_key or config.llm.api_key.strip() in ("", "sk-or-v1-"):
         console.print(
             "[bold red]✗ OpenRouter API key not set![/]\n"
             "  Set via environment variable:\n"
             "    export VERTICALS_OPENROUTER_API_KEY='sk-or-v1-...'\n"
+            "  Or add it to your .env file\n"
             "  Or add it to config.yaml under llm.api_key\n"
             "  Get a key at: https://openrouter.ai/keys"
         )
         sys.exit(1)
 
-    # Step 1: Select niche
-    available_niches = list_available_niches(config.niches.directory)
-    if not available_niches:
-        console.print("[red]No niche profiles found![/] Add YAML files to ./niches/")
-        sys.exit(1)
+    try:
+        # Step 1: Select niche
+        available_niches = list_available_niches(config.niches.directory)
+        if not available_niches:
+            console.print("[red]No niche profiles found![/] Add YAML files to ./niches/")
+            sys.exit(1)
 
-    niche_name = questionary.select(
-        "Select niche profile:",
-        choices=available_niches,
-        default=(
-            config.project.default_niche
-            if config.project.default_niche in available_niches
-            else available_niches[0]
-        ),
-        style=CUSTOM_STYLE,
-    ).ask()
-
-    if not niche_name:
-        sys.exit(0)
-
-    niche = load_niche_profile(niche_name, config.niches.directory)
-
-    # Step 2: Enter topic
-    topic = questionary.text(
-        "Enter your video topic:",
-        instruction="(Be specific — e.g., 'OpenAI GPT-5 release and its impact on coding')",
-        style=CUSTOM_STYLE,
-    ).ask()
-
-    if not topic:
-        sys.exit(0)
-
-    # Step 3: Select LLM model
-    model_choices = [
-        questionary.Choice(
-            title=f"{m.name} — {m.description}",
-            value=m.id,
-        )
-        for m in config.llm.model_choices
-    ]
-
-    if model_choices:
-        selected_model = questionary.select(
-            "Select AI model for script generation:",
-            choices=model_choices,
-            style=CUSTOM_STYLE,
-        ).ask()
-
-        if selected_model:
-            config.llm.model = selected_model
-
-    # Step 4: Select visual provider
-    visual_provider = questionary.select(
-        "Select image generation provider:",
-        choices=[
-            questionary.Choice("Gemini Imagen (Google, free tier)", value="gemini"),
-            questionary.Choice("Replicate (Flux/SDXL, paid)", value="replicate"),
-            questionary.Choice("Pexels (free stock photos)", value="pexels"),
-            questionary.Choice("Pixabay (free stock photos)", value="pixabay"),
-        ],
-        default=config.visuals.provider.value,
-        style=CUSTOM_STYLE,
-    ).ask()
-
-    if visual_provider:
-        from .config_schema import VisualProvider
-
-        config.visuals.provider = VisualProvider(visual_provider)
-
-    # Step 5: Select voice provider
-    voice_provider = questionary.select(
-        "Select text-to-speech provider:",
-        choices=[
-            questionary.Choice(
-                "Edge TTS (free, 300+ voices, recommended)", value="edge_tts"
+        niche_name = _ask_select(
+            "Select niche profile:",
+            choices=available_niches,
+            default=(
+                config.project.default_niche
+                if config.project.default_niche in available_niches
+                else available_niches[0]
             ),
-            questionary.Choice("ElevenLabs (premium, most natural)", value="elevenlabs"),
-            questionary.Choice("Kokoro (local, open source)", value="kokoro"),
-            questionary.Choice("macOS say (fallback, macOS only)", value="macos_say"),
-        ],
-        default=config.voice.provider.value,
-        style=CUSTOM_STYLE,
-    ).ask()
-
-    if voice_provider:
-        from .config_schema import VoiceProvider
-
-        config.voice.provider = VoiceProvider(voice_provider)
-
-    # Step 6: Select stages to run
-    stage_choices = [
-        questionary.Choice(
-            title=label,
-            value=stage_id,
-            checked=True,
         )
-        for stage_id, label in STAGE_NAMES
-    ]
 
-    selected_stages = questionary.checkbox(
-        "Select pipeline stages to run:",
-        choices=stage_choices,
-        style=CUSTOM_STYLE,
-        instruction="(Space to toggle, Enter to confirm)",
-    ).ask()
+        try:
+            niche = load_niche_profile(niche_name, config.niches.directory)
+        except FileNotFoundError as e:
+            console.print(f"[bold red]✗ Niche profile error:[/] {e}")
+            sys.exit(1)
+        except Exception as e:
+            console.print(f"[bold red]✗ Failed to load niche '{niche_name}':[/] {e}")
+            sys.exit(1)
 
-    if not selected_stages:
-        console.print("[yellow]No stages selected. Exiting.[/]")
-        sys.exit(0)
+        console.print(f"[green]✓[/] Niche: [bold]{niche.display_name}[/]\n")
 
-    # Step 7: Additional options
-    skip_upload = "upload" not in selected_stages
-    if not skip_upload:
-        skip_upload = not questionary.confirm(
-            "Upload to YouTube when done?",
-            default=False,
+        # Step 2: Enter topic
+        topic = _ask_text(
+            "Enter your video topic:",
+            instruction="(Be specific — e.g., 'OpenAI GPT-5 release and its impact on coding')",
+        )
+
+        console.print(f"[green]✓[/] Topic: [bold]{topic}[/]\n")
+
+        # Step 3: Select LLM model
+        model_choices = [
+            questionary.Choice(
+                title=f"{m.name} — {m.description}",
+                value=m.id,
+            )
+            for m in config.llm.model_choices
+        ]
+
+        if model_choices:
+            selected_model = _ask_select(
+                "Select AI model for script generation:",
+                choices=model_choices,
+            )
+
+            if selected_model:
+                config.llm.model = selected_model
+
+        # Step 4: Select visual provider
+        visual_provider = _ask_select(
+            "Select image generation provider:",
+            choices=[
+                questionary.Choice("Gemini Imagen (Google, free tier)", value="gemini"),
+                questionary.Choice("Replicate (Flux/SDXL, paid)", value="replicate"),
+                questionary.Choice("Pexels (free stock photos)", value="pexels"),
+                questionary.Choice("Pixabay (free stock photos)", value="pixabay"),
+            ],
+            default=config.visuals.provider.value,
+        )
+
+        if visual_provider:
+            from .config_schema import VisualProvider
+
+            config.visuals.provider = VisualProvider(visual_provider)
+
+        # Step 5: Select voice provider
+        voice_provider = _ask_select(
+            "Select text-to-speech provider:",
+            choices=[
+                questionary.Choice(
+                    "Edge TTS (free, 300+ voices, recommended)", value="edge_tts"
+                ),
+                questionary.Choice("ElevenLabs (premium, most natural)", value="elevenlabs"),
+                questionary.Choice("Kokoro (local, open source)", value="kokoro"),
+                questionary.Choice("macOS say (fallback, macOS only)", value="macos_say"),
+            ],
+            default=config.voice.provider.value,
+        )
+
+        if voice_provider:
+            from .config_schema import VoiceProvider
+
+            config.voice.provider = VoiceProvider(voice_provider)
+
+        # Step 6: Select stages to run
+        stage_choices = [
+            questionary.Choice(
+                title=label,
+                value=stage_id,
+                checked=True,
+            )
+            for stage_id, label in STAGE_NAMES
+        ]
+
+        selected_stages = questionary.checkbox(
+            "Select pipeline stages to run:",
+            choices=stage_choices,
+            style=CUSTOM_STYLE,
+            instruction="(Space to toggle, Enter to confirm)",
+        ).ask()
+
+        if not selected_stages:
+            console.print("[yellow]No stages selected. Exiting.[/]")
+            sys.exit(0)
+
+        # Step 7: Additional options
+        skip_upload = "upload" not in selected_stages
+        if not skip_upload:
+            skip_upload = not questionary.confirm(
+                "Upload to YouTube when done?",
+                default=False,
+                style=CUSTOM_STYLE,
+            ).ask()
+
+        # Print config summary
+        _print_config_summary(config, niche)
+
+        # Confirm
+        proceed = questionary.confirm(
+            "Ready to generate video. Proceed?",
+            default=True,
             style=CUSTOM_STYLE,
         ).ask()
 
-    # Print config summary
-    _print_config_summary(config, niche)
+        if not proceed:
+            console.print("[yellow]Cancelled.[/]")
+            sys.exit(0)
 
-    # Confirm
-    proceed = questionary.confirm(
-        "Ready to generate video. Proceed?",
-        default=True,
-        style=CUSTOM_STYLE,
-    ).ask()
-
-    if not proceed:
-        console.print("[yellow]Cancelled.[/]")
-        sys.exit(0)
-
-    # Run pipeline
-    pipeline = Pipeline(
-        config=config,
-        niche=niche,
-        stages_to_run=selected_stages,
-        skip_upload=skip_upload,
-    )
-
-    result = pipeline.run(topic)
-
-    # ── FIX: Build panel content safely (avoid ternary precedence bug) ──
-    if result.video_path:
-        content = (
-            f"[bold green]Video generated successfully![/]\n\n"
-            f"📁 Project: {result.project_dir}\n"
-            f"🎬 Video: {result.video_path}"
+        # Run pipeline
+        pipeline = Pipeline(
+            config=config,
+            niche=niche,
+            stages_to_run=selected_stages,
+            skip_upload=skip_upload,
         )
-        if result.script:
-            content += f"\n📊 Script: {result.script.word_count} words"
 
-        console.print(
-            Panel(
-                content,
-                title="[bold]🎉 Complete[/]",
-                border_style="green",
+        result = pipeline.run(topic)
+
+        # ── Build panel content safely ──
+        if result.video_path:
+            content = (
+                f"[bold green]Video generated successfully![/]\n\n"
+                f"📁 Project: {result.project_dir}\n"
+                f"🎬 Video: {result.video_path}"
             )
-        )
+            if result.script:
+                content += f"\n📊 Script: {result.script.word_count} words"
+
+            console.print(
+                Panel(
+                    content,
+                    title="[bold]🎉 Complete[/]",
+                    border_style="green",
+                )
+            )
+
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Interrupted. Exiting.[/]")
+        sys.exit(0)
+    except Exception as e:
+        console.print(f"\n[bold red]✗ Error:[/] {e}")
+        console.print("[dim]Run with --config config.yaml or check verticals.log for details.[/]")
+        sys.exit(1)
 
 
 # ── Click CLI Commands ───────────────────────────────────────────────────────
@@ -327,7 +392,7 @@ def generate(
     _print_banner()
 
     # Validate API key
-    if not config.llm.api_key:
+    if not config.llm.api_key or config.llm.api_key.strip() in ("", "sk-or-v1-"):
         console.print(
             "[bold red]✗ OpenRouter API key not set![/] "
             "Set VERTICALS_OPENROUTER_API_KEY or add to config.yaml"
@@ -436,6 +501,7 @@ def check(ctx: click.Context) -> None:
         "pydantic": "Pydantic (config validation)",
         "httpx": "HTTPX (async HTTP)",
         "bs4": "BeautifulSoup4 (web scraping)",
+        "dotenv": "python-dotenv (.env support)",
     }
 
     for pkg, desc in packages.items():
@@ -447,16 +513,29 @@ def check(ctx: click.Context) -> None:
 
     # API keys
     console.print("\n[bold]API Keys[/]\n")
+
+    def _is_valid_key(key: str, prefix: str = "") -> bool:
+        """Check if an API key is actually set (not just a placeholder prefix)."""
+        if not key:
+            return False
+        key = key.strip()
+        if not key:
+            return False
+        if prefix and key == prefix:
+            return False
+        return True
+
     keys = {
-        "OpenRouter": bool(config.llm.api_key),
-        "Gemini": bool(config.visuals.gemini.api_key),
-        "Replicate": bool(config.visuals.replicate.api_token),
-        "Pexels": bool(config.visuals.pexels.api_key),
-        "ElevenLabs": bool(config.voice.elevenlabs.api_key),
+        "OpenRouter": (_is_valid_key(config.llm.api_key, "sk-or-v1-"), True),
+        "Gemini": (_is_valid_key(config.visuals.gemini.api_key, "AIza"), False),
+        "Replicate": (_is_valid_key(config.visuals.replicate.api_token), False),
+        "Pexels": (_is_valid_key(config.visuals.pexels.api_key), False),
+        "Pixabay": (_is_valid_key(config.visuals.pixabay.api_key), False),
+        "ElevenLabs": (_is_valid_key(config.voice.elevenlabs.api_key), False),
     }
 
-    for name, configured in keys.items():
-        if name == "OpenRouter":
+    for name, (configured, required) in keys.items():
+        if required:
             status = "✅ configured" if configured else "❌ REQUIRED — not set"
         else:
             status = "✅ configured" if configured else "⬜ not set (optional)"
